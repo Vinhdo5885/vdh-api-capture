@@ -1,0 +1,45 @@
+name: Release VDH API Capture
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore icons and run tests
+        run: |
+          node tools/restore-icons.mjs
+          node tests/run-tests.mjs
+      - name: Package Chrome, Edge and CocCoc ZIPs
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('manifest.json'))['version_name'])")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p dist staging/VDH-API-Capture
+          cp manifest.json background.js inject.js bridge.js panel.html panel.css panel.js README.md staging/VDH-API-Capture/
+          mkdir -p staging/VDH-API-Capture/lib staging/VDH-API-Capture/icons
+          cp lib/format.js staging/VDH-API-Capture/lib/
+          cp icons/icon16.png icons/icon32.png icons/icon48.png icons/icon128.png icons/logo.png icons/vdh-footer.jpg staging/VDH-API-Capture/icons/
+          for B in Chrome Edge CocCoc; do
+            (cd staging && zip -r "../dist/VDH-API-Capture-$B.zip" VDH-API-Capture)
+          done
+          ls -l dist
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: VDH API Capture ${{ env.VERSION }}
+          body: |
+            Bắt API — VDH API Capture ${{ env.VERSION }} (Figma design, Compact popup + Expanded side panel).
+
+            Download the ZIP for your browser, unzip it, open the extensions page, enable Developer mode and Load unpacked the VDH-API-Capture folder.
+
+            Developed by VINHDH - VNPT HCM.
+          files: |
+            dist/VDH-API-Capture-Chrome.zip
+            dist/VDH-API-Capture-Edge.zip
+            dist/VDH-API-Capture-CocCoc.zip
+          make_latest: true
