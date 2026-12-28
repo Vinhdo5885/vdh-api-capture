@@ -1,0 +1,60 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
+    "default_title": "Bắt API — VDH API Capture",
+    "default_popup": "panel.html?mode=popup"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "all_frames": true,
+      "js": [
+        "inject.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "all_frames": true,
+      "js": [
+        "bridge.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "description": "Bắt API (fetch/XHR/WebSocket) khi thao tác trên Chrome: method, URL, payload, status, response. Che token/mật khẩu, lưu cục bộ, copy/xuất JSON-Markdown-cURL.",
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "VDH API Capture — Bắt API",
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "tabs"
+  ],
+  "side_panel": {
+    "default_path": "panel.html?mode=sidepanel"
+  },
+  "version": "0.4.0",
+  "version_name": "0.4-test"
+}

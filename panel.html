@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bắt API — VDH API Capture</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-logo" src="icons/logo.png" alt="" width="44" height="44">
+      <div class="brand-text">
+        <p class="eyebrow">VDH / NETWORK TOOLS</p>
+        <h1>Bắt API</h1>
+        <p class="tagline">Capture &amp; Inspect API Requests</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-settings" type="button" class="icon-btn" aria-label="Settings" title="Settings" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button id="btn-expand" type="button" class="icon-btn" aria-label="Open side panel" title="Open side panel">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card capture-card" aria-label="Capture control">
+      <div class="capture-top">
+        <span id="live-badge" class="live-badge is-off">● IDLE</span>
+        <span id="capture-status" class="capture-status">Capture paused</span>
+        <label class="switch" title="Start or stop capturing this tab">
+          <input id="capture-toggle" type="checkbox" aria-label="Capture active">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+      <div class="capture-meta">
+        <span class="meta-item">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <span id="tab-domain">Reading tab…</span>
+        </span>
+        <span class="meta-right">
+          <span class="meta-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="capture-elapsed">00:00</span>
+          </span>
+          <button id="btn-clear" type="button" class="clear-btn" title="Clear captured requests for this tab">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>Clear</span>
+          </button>
+        </span>
+      </div>
+      <p id="tab-warning" class="tab-warning" hidden>This tab cannot be captured (browser system page, Web Store or PDF viewer). Open a normal web page, then turn capture on.</p>
+    </section>
+
+    <section class="stats-grid" aria-label="Statistics">
+      <div class="stat-card"><span class="stat-label">Total requests</span><span id="stat-total" class="stat-value">00</span></div>
+      <div class="stat-card"><span class="stat-label">Successful</span><span id="stat-success" class="stat-value stat-ok">00</span></div>
+      <div class="stat-card"><span class="stat-label">Failed</span><span id="stat-failed" class="stat-value stat-bad">00</span></div>
+      <div class="stat-card"><span class="stat-label">Avg. response</span><span id="stat-avg" class="stat-value stat-cyan">—</span></div>
+    </section>
+
+    <section class="card log-card" aria-label="Request log">
+      <div class="log-head">
+        <h2>Request log</h2>
+        <span id="count-line" class="count-line">00 / 00 REQUESTS</span>
+      </div>
+      <div class="search-row">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <label class="sr-only" for="filter-keyword">Search requests</label>
+        <input id="filter-keyword" type="search" name="filter-keyword" autocomplete="off" spellcheck="false" placeholder="Search by URL, method or status">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <div class="chip-row" role="group" aria-label="Filter by request type">
+        <button type="button" class="chip is-active" data-type="ALL" aria-pressed="true">All <span class="chip-count" data-count="ALL">0</span></button>
+        <button type="button" class="chip" data-type="fetch" aria-pressed="false">Fetch <span class="chip-count" data-count="fetch">0</span></button>
+        <button type="button" class="chip" data-type="xhr" aria-pressed="false">XHR <span class="chip-count" data-count="xhr">0</span></button>
+        <button type="button" class="chip" data-type="websocket" aria-pressed="false">WebSocket <span class="chip-count" data-count="websocket">0</span></button>
+      </div>
+      <div class="table-head" aria-hidden="true">
+        <span>Method</span><span>Endpoint</span><span>Type</span><span>Status</span><span>Time</span><span></span>
+      </div>
+      <div id="empty-state" class="empty-state">
+        <ol>
+          <li>Open the page you want to inspect, then turn the capture toggle on.</li>
+          <li>Use the page normally. Every fetch, XHR, WebSocket and beacon request on this tab is recorded.</li>
+          <li>Select a request to inspect it, then export JSON or HAR. Tokens, passwords and cookies are always masked.</li>
+        </ol>
+      </div>
+      <ul id="capture-list" class="capture-list"></ul>
+    </section>
+
+    <section id="detail-card" class="card detail-card" aria-label="Request inspector" hidden>
+      <div class="detail-head">
+        <span class="inspector-label">REQUEST INSPECTOR</span>
+        <span class="detail-head-right">
+          <span id="detail-index" class="detail-index">01 / 01</span>
+          <button id="btn-close-detail" type="button" class="icon-btn small" aria-label="Close inspector" title="Close inspector">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="detail-title-row">
+        <span id="detail-method" class="method-badge method-GET">GET</span>
+        <span id="detail-path" class="detail-path">/v1/projects</span>
+        <span id="detail-status" class="detail-status status-ok">200 OK</span>
+      </div>
+      <p id="detail-url" class="detail-url"></p>
+      <div class="tab-row" role="tablist" aria-label="Inspector tabs">
+        <button type="button" class="tab-btn is-active" role="tab" id="tab-response" data-tab="response" aria-controls="detail-panel" aria-selected="true">Response</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-headers" data-tab="headers" aria-controls="detail-panel" aria-selected="false">Headers</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-payload" data-tab="payload" aria-controls="detail-panel" aria-selected="false">Payload</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-timing" data-tab="timing" aria-controls="detail-panel" aria-selected="false">Timing</button>
+      </div>
+      <div id="detail-panel" role="tabpanel" aria-labelledby="tab-response">
+        <div id="detail-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span class="footer-mode">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span id="footer-mode-label">POPUP</span>
+    </span>
+    <span class="footer-actions">
+      <button id="btn-footer-primary" type="button" class="btn btn-outline">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
+        <span id="footer-primary-label">Open panel</span>
+      </button>
+      <button id="btn-footer-export" type="button" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        <span id="footer-export-label">Export JSON</span>
+      </button>
+    </span>
+  </footer>
+
+  <div id="settings-backdrop" class="drawer-backdrop" hidden></div>
+  <section id="settings-card" class="settings-drawer" aria-label="Settings" hidden>
+    <div class="drawer-head">
+      <h2>Settings</h2>
+      <button id="btn-close-settings" type="button" class="icon-btn" aria-label="Close settings" title="Close settings">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <label class="setting-row">
+      <span><strong>Mask personal data</strong><small>Names, phone numbers, ID numbers. Tokens, passwords and cookies are always masked.</small></span>
+      <span class="switch"><input id="opt-mask" type="checkbox" checked><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></span>
+    </label>
+    <label class="setting-row">
+      <span><strong>Hide static files</strong><small>Images, fonts, CSS and JS files.</small></span>
+      <span class="switch"><input id="opt-hide-static" type="checkbox" checked><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></span>
+    </label>
+    <label class="setting-row">
+      <span><strong>Keep log in this Chrome session</strong><small>Off: memory only, nothing stored.</small></span>
+      <span class="switch"><input id="opt-persist" type="checkbox" checked><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></span>
+    </label>
+
+    <h3 class="drawer-subhead">Tools</h3>
+    <div class="tool-grid">
+      <button id="btn-copy-all" type="button" class="btn btn-outline">Copy all (Markdown)</button>
+      <button id="btn-refresh-new" type="button" class="btn btn-outline">Refresh &amp; capture new</button>
+      <button id="btn-reload" type="button" class="btn btn-outline">Reload tab &amp; capture</button>
+      <button id="btn-export-md" type="button" class="btn btn-outline">Export Markdown</button>
+      <button id="btn-copy-curl" type="button" class="btn btn-outline">Copy cURL (selected)</button>
+      <button id="btn-copy-json" type="button" class="btn btn-outline">Copy JSON (selected)</button>
+    </div>
+
+    <h3 class="drawer-subhead">Marker</h3>
+    <div class="marker-row">
+      <label class="sr-only" for="marker-label">Marker label</label>
+      <input id="marker-label" type="text" name="marker-label" autocomplete="off" spellcheck="false" placeholder="Marker label, e.g. Click Save…">
+      <button id="btn-marker" type="button" class="btn btn-outline">Add marker</button>
+    </div>
+
+    <h3 class="drawer-subhead">More filters</h3>
+    <div class="filter-row">
+      <label class="select-label">Method
+        <select id="filter-method" name="filter-method">
+          <option value="ALL">All</option><option value="GET">GET</option><option value="POST">POST</option>
+          <option value="PUT">PUT</option><option value="PATCH">PATCH</option><option value="DELETE">DELETE</option>
+          <option value="WS">WS</option>
+        </select>
+      </label>
+      <label class="select-label">Status
+        <select id="filter-status" name="filter-status">
+          <option value="ALL">All</option><option value="2xx">2xx success</option><option value="3xx">3xx redirect</option>
+          <option value="4xx">4xx client error</option><option value="5xx">5xx server error</option><option value="error">Network error</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="version-line">VDH API Capture · <span id="version">0.4-test</span> · Local only, nothing is sent anywhere. Requests are never replayed.</p>
+  </section>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="lib/format.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>
