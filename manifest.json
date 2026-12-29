@@ -35,7 +35,7 @@
       "run_at": "document_start"
     }
   ],
-  "description": "Bắt API (fetch/XHR/WebSocket) khi thao tác trên Chrome: method, URL, payload, status, response. Che token/mật khẩu, lưu cục bộ, copy/xuất JSON-Markdown-cURL.",
+  "description": "Bắt API (fetch/XHR/WebSocket/form đăng nhập) khi thao tác: method, URL, payload, status, response. Che token/mật khẩu/OTP, lưu cục bộ, copy/xuất JSON-Markdown-cURL-HAR.",
   "host_permissions": [
     "<all_urls>"
   ],
@@ -55,6 +55,6 @@
   "side_panel": {
     "default_path": "panel.html?mode=sidepanel"
   },
-  "version": "0.4.0",
-  "version_name": "0.4-test"
+  "version": "0.6.0",
+  "version_name": "0.6-test"
 }

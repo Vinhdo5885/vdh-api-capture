@@ -69,16 +69,19 @@ check('buildHar produces HAR 1.2 with masked headers', () => {
 });
 
 /* ---- manifest + panel wiring ---- */
-check('manifest valid, files exist, version_name 0.4-test', () => {
+check('manifest valid, files exist, version_name 0.6-test', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version_name, '0.4-test');
+  assert.equal(manifest.version_name, '0.6-test');
   assert.equal(manifest.name, 'VDH API Capture — Bắt API');
   assert.equal(manifest.action.default_popup, 'panel.html?mode=popup', 'Figma compact popup is the entry point');
   assert.equal(manifest.side_panel.default_path, 'panel.html?mode=sidepanel');
   assert.deepEqual(manifest.permissions, ['storage', 'sidePanel', 'tabs']);
   const background = fs.readFileSync(path.join(root, 'background.js'), 'utf8');
   assert.equal((background.match(/openPanelOnActionClick: false/g) || []).length, 2);
+  const inject = fs.readFileSync(path.join(root, 'inject.js'), 'utf8');
+  assert.match(inject, /addEventListener\('submit'/, 'form login capture');
+  assert.match(inject, /one-time-code/, 'OTP field masked');
   for (const rel of ['background.js', 'inject.js', 'bridge.js', 'panel.html', 'panel.css', 'panel.js', 'lib/format.js',
     'icons/icon16.png', 'icons/icon32.png', 'icons/icon48.png', 'icons/icon128.png', 'icons/logo.png', 'icons/vdh-footer.jpg']) {
     assert.ok(fs.existsSync(path.join(root, rel)), rel);

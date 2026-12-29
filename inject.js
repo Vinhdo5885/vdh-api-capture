@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   if (window.__VDH_API_CAPTURE_INSTALLED__) return;
-  window.__VDH_API_CAPTURE_INSTALLED__ = '0.2-test';
+  window.__VDH_API_CAPTURE_INSTALLED__ = '0.5-test';
 
   const state = { enabled: false, maskPersonal: true };
 
@@ -19,7 +19,7 @@
   const ALWAYS_SENSITIVE =
     /(password|passwd|pwd|matkhau|token|authorization|cookie|secret|credential|apikey|accesskey|privatekey|otp|^auth$)/i;
   const PERSONAL =
-    /(cccd|cmnd|identity|passport|phone|mobile|dienthoai|sdt|email|dob|ngaysinh|dateofbirth|bank|salary|hoten|fullname|patientname|tenbenhnhan|diachi|address|bhxh|sothebhyt|masobhyt)/i;
+    /(cccd|cmnd|identity|passport|phone|mobile|dienthoai|sdt|email|username|userid|account|tendangnhap|taikhoan|dob|ngaysinh|dateofbirth|bank|salary|hoten|fullname|patientname|tenbenhnhan|diachi|address|bhxh|sothebhyt|masobhyt)/i;
 
   function isSensitiveKey(key) {
     const normalized = String(key).replace(/[_-]/g, '');
@@ -157,6 +157,39 @@
 
   const BINARY_CONTENT =
     /^(?:image\/|audio\/|video\/|font\/|application\/(?:pdf|zip|octet-stream|wasm|x-))/i;
+
+  /* ---- form submit (đăng nhập CAS/OTP thường gửi form rồi chuyển trang) ---- */
+  if (typeof document !== 'undefined') document.addEventListener('submit', (event) => {
+    if (!state.enabled) return;
+    try {
+      const form = event.target;
+      if (!form || form.tagName !== 'FORM') return;
+      const body = {};
+      for (const el of form.elements || []) {
+        const name = el.name || el.id;
+        if (!name || el.disabled) continue;
+        const type = String(el.type || '').toLowerCase();
+        if (['submit', 'button', 'image', 'reset', 'file'].includes(type)) {
+          if (type === 'file') body[name] = '[File]';
+          continue;
+        }
+        if ((type === 'checkbox' || type === 'radio') && !el.checked) continue;
+        body[name] = (type === 'password' || el.autocomplete === 'one-time-code' || isSensitiveKey(name))
+          ? '********'
+          : sanitize(String(el.value ?? ''));
+      }
+      emit({
+        type: 'form',
+        time: new Date().toISOString(),
+        method: String(form.method || 'GET').toUpperCase(),
+        url: form.action || location.href,
+        requestHeaders: { 'Content-Type': form.enctype || 'application/x-www-form-urlencoded' },
+        requestBody: body,
+        status: null,
+        responseBody: '[Form submit — trình duyệt chuyển trang, không đọc được response]',
+      });
+    } catch (_) {}
+  }, true);
 
   /* ---- fetch ---- */
   const originalFetch = window.fetch;
