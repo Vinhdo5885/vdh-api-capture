@@ -69,16 +69,16 @@ check('buildHar produces HAR 1.2 with masked headers', () => {
 });
 
 /* ---- manifest + panel wiring ---- */
-check('manifest valid, files exist, version_name 0.6-test', () => {
+check('manifest valid, files exist, version_name 0.7-test', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version_name, '0.6-test');
+  assert.equal(manifest.version_name, '0.7-test');
   assert.equal(manifest.name, 'VDH API Capture — Bắt API');
-  assert.equal(manifest.action.default_popup, 'panel.html?mode=popup', 'Figma compact popup is the entry point');
+  assert.equal(manifest.action.default_popup, undefined, 'no popup: icon click opens the side panel');
   assert.equal(manifest.side_panel.default_path, 'panel.html?mode=sidepanel');
   assert.deepEqual(manifest.permissions, ['storage', 'sidePanel', 'tabs']);
   const background = fs.readFileSync(path.join(root, 'background.js'), 'utf8');
-  assert.equal((background.match(/openPanelOnActionClick: false/g) || []).length, 2);
+  assert.equal((background.match(/openPanelOnActionClick: true/g) || []).length, 2, 'icon click opens side panel by default');
   const inject = fs.readFileSync(path.join(root, 'inject.js'), 'utf8');
   assert.match(inject, /addEventListener\('submit'/, 'form login capture');
   assert.match(inject, /one-time-code/, 'OTP field masked');

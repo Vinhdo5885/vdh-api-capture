@@ -6,8 +6,7 @@
       "32": "icons/icon32.png",
       "48": "icons/icon48.png"
     },
-    "default_title": "Bắt API — VDH API Capture",
-    "default_popup": "panel.html?mode=popup"
+    "default_title": "Bắt API — VDH API Capture"
   },
   "background": {
     "service_worker": "background.js"
@@ -55,6 +54,6 @@
   "side_panel": {
     "default_path": "panel.html?mode=sidepanel"
   },
-  "version": "0.6.0",
-  "version_name": "0.6-test"
+  "version": "0.7.0",
+  "version_name": "0.7-test"
 }
