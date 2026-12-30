@@ -1,8 +1,8 @@
 /* VDH API Capture — isolated-world bridge between page hook and background. */
 (() => {
   'use strict';
-  if (window.__VDH_API_CAPTURE_BRIDGE__) return;
-  window.__VDH_API_CAPTURE_BRIDGE__ = true;
+  if (window.__VDH_API_CAPTURE_BRIDGE__ === '0.9-test') return;
+  window.__VDH_API_CAPTURE_BRIDGE__ = '0.9-test';
 
   function postState(state) {
     try {

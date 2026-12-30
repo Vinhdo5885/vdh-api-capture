@@ -4,7 +4,7 @@ Capture & Inspect API Requests.
 
 Addon Chrome/Edge/Cốc Cốc chuyên bắt API khi thao tác trên trang web, để gửi cho Trợ lý nhà phân tích thay vì đoán API. Phát triển bởi VINHDH - VNPT HCM.
 
-Phiên bản hiện hành: **0.8-test**, giao diện nhãn tiếng Anh theo Figma 2026-12-28. **Bấm icon addon mở thẳng Side Panel bên phải** (không popup), có Request Inspector. Nếu Chrome của bạn đang đặt Side Panel ở bên trái, đổi trong cài đặt Side Panel của Chrome sang bên phải (addon không tự ép được phía). Bản 0.5 bổ sung bắt form submit (đăng nhập CAS/OTP gửi form rồi chuyển trang), bản 0.6 sửa README khớp giao diện, bản 0.7 đổi mặc định mở Side Panel thay popup, bản 0.8 báo rõ khi tab mở trước lúc cài/Reload addon chưa gắn được bộ bắt và hiện nút **Reload tab & capture** ngay trong panel.
+Phiên bản hiện hành: **0.9-test**, giao diện nhãn tiếng Anh theo Figma 2026-12-28. **Bấm icon addon mở thẳng Side Panel bên phải** (không popup), có Request Inspector. Nếu Chrome của bạn đang đặt Side Panel ở bên trái, đổi trong cài đặt Side Panel của Chrome sang bên phải (addon không tự ép được phía). Bản 0.5 bổ sung bắt form submit (đăng nhập CAS/OTP gửi form rồi chuyển trang), bản 0.6 sửa README khớp giao diện, bản 0.7 đổi mặc định mở Side Panel thay popup, bản 0.8 báo rõ khi tab chưa gắn được bộ bắt, bản 0.9 bật công tắc là tự gắn bộ bắt vào tab đang mở, không load lại trang (đang thao tác lỗi vẫn bắt tiếp được, chỉ ghi API từ lúc bật).
 
 Link tải cố định:
 
@@ -28,7 +28,7 @@ Link tải cố định:
 ## Cách dùng
 
 1. Mở trang cần thao tác, bấm icon **Bắt API** trên thanh công cụ để mở Side Panel bên phải. Panel hiện badge **● IDLE** khi chưa bắt.
-2. Bật công tắc **Capture active** (badge chuyển **● LIVE**, đồng hồ bắt đầu chạy) rồi thao tác như bình thường. Muốn bắt cả request lúc trang vừa mở, vào **Settings** (icon bánh răng) bấm **Reload tab & capture**.
+2. Bật công tắc **Capture active** (badge chuyển **● LIVE**, đồng hồ bắt đầu chạy) rồi thao tác như bình thường. Bật giữa chừng vẫn được: addon tự gắn vào tab đang mở, không load lại trang, chỉ ghi API từ lúc bật. Muốn bắt cả request lúc trang vừa mở, vào **Settings** (icon bánh răng) bấm **Reload tab & capture**.
 3. Trước thao tác quan trọng (bấm Lưu, bấm Xóa…), vào **Settings**, gõ tên mốc ở mục **Marker** rồi bấm **Add marker** để biết request nào chạy sau thao tác đó.
 4. Xem danh sách ở **Request log**: lọc bằng chip **All/Fetch/XHR/WebSocket**, ô tìm kiếm (phím tắt `/`), hoặc lọc Method/Status trong Settings. Bảng hiện Method/Endpoint/Type/Status/Time, 4 thẻ thống kê **Total requests/Successful/Failed/Avg. response** ở trên.
 5. Bấm một dòng request trong Side Panel để xem **Request Inspector** với 4 tab **Response/Headers/Payload/Timing**; JSON có số dòng và nút **Copy**. Footer Side Panel có **Copy URL** và **Export HAR**; cần file JSON thì **Settings → Export Markdown/Copy JSON** hoặc nút **Export JSON** khi mở bản expanded bằng icon panel ở header.
@@ -44,11 +44,11 @@ Số trên icon addon là số request đã bắt của tab đó khi đang bắt
 3. Bật **Developer mode** (Chế độ nhà phát triển).
 4. Bấm **Load unpacked** (Tải tiện ích đã giải nén), chọn đúng thư mục `VDH-API-Capture` chứa file `manifest.json`.
 5. Ghim **VDH API Capture** ra thanh công cụ cho dễ bấm.
-6. Mở trang cần bắt API, bấm icon addon; lần đầu dùng **Settings → Reload tab & capture** (tab mở trước khi cài addon chưa có bộ bắt).
+6. Mở trang cần bắt API, bấm icon addon, bật công tắc **Capture active** là bắt ngay trên tab đang mở, không cần tải lại trang.
 
 Cập nhật bản mới: giải nén đè lên đúng thư mục cũ, vào trang tiện ích bấm **Reload** ở thẻ VDH API Capture, rồi tải lại tab đang thao tác.
 
-## Giới hạn đã biết (0.8-test)
+## Giới hạn đã biết (0.9-test)
 
 - Không bắt request của trang hệ thống trình duyệt (`chrome://…`), Chrome Web Store và trình xem PDF. WebSocket đã mở trước khi bật bắt không ghi lại được sự kiện cũ.
 - Request chạy trước khi bật công tắc không được ghi; dùng **Reload tab & capture** hoặc **Refresh & capture new** để bắt từ đầu trang.

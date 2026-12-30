@@ -79,6 +79,25 @@ async function pushStateToTab(tabId) {
   }
 }
 
+/* Attach capture to an already-open tab without reloading the page, so the
+ * user can start capturing mid-flow (e.g. right when an error appears). */
+async function attachToTab(tabId) {
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId, allFrames: true },
+      world: 'MAIN',
+      files: ['inject.js'],
+    });
+    await chrome.scripting.executeScript({
+      target: { tabId, allFrames: true },
+      files: ['bridge.js'],
+    });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 function broadcastChanged(tabId) {
   chrome.runtime
     .sendMessage({ type: 'VDH_CAPTURES_CHANGED', tabId })
@@ -174,7 +193,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         persistByTab[message.tabId] = message.persist !== false;
         sessionsByTab[message.tabId] = { startedAt: enabledTabs[message.tabId].startedAt };
         save();
-        await pushStateToTab(message.tabId);
+        const attached = await pushStateToTab(message.tabId);
+        if (!attached && !message.reload) {
+          /* Tab opened before install/reload: inject now, no page reload. */
+          if (await attachToTab(message.tabId)) await pushStateToTab(message.tabId);
+        }
         if (message.reload) {
           try {
             await chrome.tabs.reload(message.tabId);
