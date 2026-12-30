@@ -53,6 +53,7 @@
         </span>
       </div>
       <p id="tab-warning" class="tab-warning" hidden>This tab cannot be captured (browser system page, Web Store or PDF viewer). Open a normal web page, then turn capture on.</p>
+      <p id="reload-warning" class="tab-warning" hidden>This tab was opened before the extension was installed or reloaded, so capture is not attached yet. <button id="btn-reload-warning" type="button" class="btn btn-primary">Reload tab &amp; capture</button></p>
     </section>
 
     <section class="stats-grid" aria-label="Statistics">
@@ -193,7 +194,7 @@
       </label>
     </div>
 
-    <p class="version-line">VDH API Capture · <span id="version">0.7-test</span> · Local only, nothing is sent anywhere. Requests are never replayed.</p>
+    <p class="version-line">VDH API Capture · <span id="version">0.8-test</span> · Local only, nothing is sent anywhere. Requests are never replayed.</p>
   </section>
 
   <div id="toast" class="toast" role="status" hidden></div>

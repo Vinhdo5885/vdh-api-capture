@@ -7,6 +7,7 @@ const MAX_PER_TAB = 500;
 const MAX_TOTAL = 1000;
 
 let enabledTabs = {}; // tabId -> { maskPersonal, startedAt }
+const bridgeTabs = new Set(); // tabs whose content-script bridge answered
 let captures = []; // each with id + tabId
 let droppedByTab = {}; // tabId -> count dropped by cap
 let sessionsByTab = {}; // tabId -> { startedAt, stoppedAt, durationMs }
@@ -69,8 +70,12 @@ async function pushStateToTab(tabId) {
       enabled: Boolean(entry),
       maskPersonal: !entry || entry.maskPersonal !== false,
     });
+    bridgeTabs.add(tabId);
+    return true;
   } catch (_) {
-    /* Page has no bridge (chrome://, Web Store, PDF viewer…). Panel warns. */
+    /* Page has no bridge: tab opened before install/reload, or system page. */
+    bridgeTabs.delete(tabId);
+    return false;
   }
 }
 
@@ -84,6 +89,7 @@ function panelState(tabId) {
   const entry = enabledTabs[tabId];
   return {
     enabled: Boolean(entry),
+    needsReload: Boolean(entry) && !bridgeTabs.has(tabId),
     maskPersonal: !entry || entry.maskPersonal !== false,
     startedAt: entry ? entry.startedAt : null,
     captures: capturesForTab(tabId),
@@ -112,6 +118,7 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
 });
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+  if (changeInfo.status === 'loading') bridgeTabs.delete(tabId);
   if (changeInfo.status !== 'complete') return;
   await load();
   if (enabledTabs[tabId]) pushStateToTab(tabId);
@@ -124,6 +131,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     switch (message && message.type) {
       case 'VDH_GET_STATE': {
+        if (senderTabId != null) { bridgeTabs.add(senderTabId); broadcastChanged(senderTabId); }
         const entry = senderTabId != null ? enabledTabs[senderTabId] : null;
         sendResponse({
           enabled: Boolean(entry),

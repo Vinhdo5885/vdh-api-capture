@@ -69,16 +69,17 @@ check('buildHar produces HAR 1.2 with masked headers', () => {
 });
 
 /* ---- manifest + panel wiring ---- */
-check('manifest valid, files exist, version_name 0.7-test', () => {
+check('manifest valid, files exist, version_name 0.8-test', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version_name, '0.7-test');
+  assert.equal(manifest.version_name, '0.8-test');
   assert.equal(manifest.name, 'VDH API Capture — Bắt API');
   assert.equal(manifest.action.default_popup, undefined, 'no popup: icon click opens the side panel');
   assert.equal(manifest.side_panel.default_path, 'panel.html?mode=sidepanel');
   assert.deepEqual(manifest.permissions, ['storage', 'sidePanel', 'tabs']);
   const background = fs.readFileSync(path.join(root, 'background.js'), 'utf8');
   assert.equal((background.match(/openPanelOnActionClick: true/g) || []).length, 2, 'icon click opens side panel by default');
+  assert.match(background, /needsReload/, 'background reports unattached tab');
   const inject = fs.readFileSync(path.join(root, 'inject.js'), 'utf8');
   assert.match(inject, /addEventListener\('submit'/, 'form login capture');
   assert.match(inject, /one-time-code/, 'OTP field masked');
@@ -99,6 +100,7 @@ check('panel matches Figma surface, tools kept in Settings, all JS ids exist in 
   assert.match(html, /Search by URL, method or status/);
   assert.match(html, /REQUEST INSPECTOR/);
   assert.match(html, /Open panel/);
+  assert.match(html, /btn-reload-warning/, 'reload warning button exists');
   assert.match(html, /Export JSON/);
   assert.match(js, /Export HAR/);
   assert.match(js, /SIDE PANEL/);

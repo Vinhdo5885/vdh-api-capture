@@ -4,7 +4,7 @@ Capture & Inspect API Requests.
 
 Addon Chrome/Edge/Cốc Cốc chuyên bắt API khi thao tác trên trang web, để gửi cho Trợ lý nhà phân tích thay vì đoán API. Phát triển bởi VINHDH - VNPT HCM.
 
-Phiên bản hiện hành: **0.7-test**, giao diện nhãn tiếng Anh theo Figma 2026-12-28. **Bấm icon addon mở thẳng Side Panel bên phải** (không popup), có Request Inspector. Nếu Chrome của bạn đang đặt Side Panel ở bên trái, đổi trong cài đặt Side Panel của Chrome sang bên phải (addon không tự ép được phía). Bản 0.5 bổ sung bắt form submit (đăng nhập CAS/OTP gửi form rồi chuyển trang), bản 0.6 sửa README khớp giao diện, bản 0.7 đổi mặc định mở Side Panel thay popup.
+Phiên bản hiện hành: **0.8-test**, giao diện nhãn tiếng Anh theo Figma 2026-12-28. **Bấm icon addon mở thẳng Side Panel bên phải** (không popup), có Request Inspector. Nếu Chrome của bạn đang đặt Side Panel ở bên trái, đổi trong cài đặt Side Panel của Chrome sang bên phải (addon không tự ép được phía). Bản 0.5 bổ sung bắt form submit (đăng nhập CAS/OTP gửi form rồi chuyển trang), bản 0.6 sửa README khớp giao diện, bản 0.7 đổi mặc định mở Side Panel thay popup, bản 0.8 báo rõ khi tab mở trước lúc cài/Reload addon chưa gắn được bộ bắt và hiện nút **Reload tab & capture** ngay trong panel.
 
 Link tải cố định:
 
@@ -48,7 +48,7 @@ Số trên icon addon là số request đã bắt của tab đó khi đang bắt
 
 Cập nhật bản mới: giải nén đè lên đúng thư mục cũ, vào trang tiện ích bấm **Reload** ở thẻ VDH API Capture, rồi tải lại tab đang thao tác.
 
-## Giới hạn đã biết (0.7-test)
+## Giới hạn đã biết (0.8-test)
 
 - Không bắt request của trang hệ thống trình duyệt (`chrome://…`), Chrome Web Store và trình xem PDF. WebSocket đã mở trước khi bật bắt không ghi lại được sự kiện cũ.
 - Request chạy trước khi bật công tắc không được ghi; dùng **Reload tab & capture** hoặc **Refresh & capture new** để bắt từ đầu trang.

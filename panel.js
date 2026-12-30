@@ -18,6 +18,8 @@
     liveBadge: $('live-badge'),
     tabDomain: $('tab-domain'),
     tabWarning: $('tab-warning'),
+    reloadWarning: $('reload-warning'),
+    btnReloadWarning: $('btn-reload-warning'),
     captureElapsed: $('capture-elapsed'),
     btnReload: $('btn-reload'),
     statTotal: $('stat-total'),
@@ -502,6 +504,7 @@
     const capturable = isCapturable(activeTab);
     els.tabDomain.textContent = domainOf(activeTab);
     els.tabWarning.hidden = capturable || !activeTab;
+    els.reloadWarning.hidden = !(state.enabled && state.needsReload);
 
     els.captureStatus.textContent = state.enabled ? 'Capture active' : 'Capture paused';
     els.liveBadge.textContent = state.enabled ? '● LIVE' : '● IDLE';
@@ -659,7 +662,7 @@
       render();
     } else {
       await startCapture(false);
-      toast('Capture active. Use the page normally.');
+      toast(state.needsReload ? 'Tab not attached yet. Reload the tab to start capturing.' : 'Capture active. Use the page normally.');
     }
   }
 
@@ -709,6 +712,10 @@
   /* ---- actions ---- */
 
   els.captureToggle.addEventListener('change', () => toggleCapture().catch(() => {}));
+  els.btnReloadWarning.addEventListener('click', async () => {
+    await startCapture(true);
+    toast('Reloading tab and capturing from page load.');
+  });
 
   els.btnReload.addEventListener('click', async () => {
     if (!activeTab) return;
